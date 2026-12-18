@@ -10,6 +10,7 @@ import {
   type PositionMark,
   type PositionRowInput,
 } from "./positions";
+import { buildClosedLp, parseLpHistory } from "./lp-history";
 import { POSITION_SOURCES, PROTOCOL_LABELS } from "./sources";
 import { DEFAULT_POSITION_ZONE, defaultZoneForPendle } from "./zones";
 
@@ -99,7 +100,7 @@ export const CLOSURE_CONFLICT =
 export const CLOSURE_COLUMNS =
   "id, protocol, chain, external_id, title, subtitle, last_value_usd, " +
   "last_quantity, payload, last_read_at, closed_at, zone, own_principal_usd, " +
-  "borrowed_principal_usd, withdrawn_usd, entry_price_usd, wallet_id";
+  "borrowed_principal_usd, withdrawn_usd, entry_price_usd, wallet_id, lp_history";
 
 /** numeric приходит из PostgREST строкой; null остаётся null, а не нулём. */
 function numOrNull(value: string | number | null | undefined): number | null {
@@ -293,6 +294,8 @@ export interface ClosureReadRow {
   withdrawn_usd: string | number | null;
   entry_price_usd: string | number | null;
   wallet_id: string;
+  /** История NFT с цепочки — только uni_v3; null = ещё не найдена. */
+  lp_history?: unknown;
   walletLabel?: string | null;
 }
 
@@ -349,6 +352,10 @@ export function buildClosedPositions(
       profitPct,
       lastReadAt: row.last_read_at,
       closedAt: row.closed_at,
+      lp:
+        protocol === "uni_v3"
+          ? buildClosedLp(row.payload, parseLpHistory(row.lp_history ?? null))
+          : null,
       walletId: row.wallet_id,
       walletLabel: row.walletLabel ?? null,
     });

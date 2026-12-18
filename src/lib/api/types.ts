@@ -966,8 +966,47 @@ export interface ClosedPositionDto {
    * цепочке приложению неизвестен — здесь именно момент обнаружения.
    */
   closedAt: string;
+  /** Подробности закрытой LP-позиции Uniswap; null — позиция не LP. */
+  lp: ClosedLpDto | null;
   walletId: string;
   walletLabel: string | null;
+}
+
+/** Количество токена: «0,4120 WETH». */
+export interface TokenAmountDto {
+  symbol: string;
+  quantity: number;
+}
+
+/**
+ * Закрытая LP-позиция Uniswap v3: диапазон и её история с цепочки.
+ *
+ * Диапазон известен всегда — он лежит в снимке payload. История ищется
+ * отдельно, после закрытия: до этого её поля null, а `history` = "pending".
+ */
+export interface ClosedLpDto {
+  /** Границы диапазона и цена на момент последнего чтения. */
+  range: PositionRangeDto | null;
+  /** «pending» — ещё не найдено; «transferred» — NFT ушёл, ликвидность на месте. */
+  history: "pending" | "found" | "transferred";
+  /** Момент mint NFT (или поступления его в кошелёк); null = не найден. */
+  openedAt: string | null;
+  /** Момент на цепочке, когда ликвидность обнулилась. */
+  closedAt: string | null;
+  /** Внесено при открытии (mint). Довнесения позже сюда не входят. */
+  deposited: TokenAmountDto[] | null;
+  /** Забрано при закрытии: выведенная ликвидность плюс несобранные комиссии. */
+  collected: TokenAmountDto[] | null;
+  /** Часть забранного, пришедшая комиссиями, а не телом позиции. */
+  fees: TokenAmountDto[] | null;
+  /**
+   * true = ликвидность менялась после открытия (довнесения или частичные
+   * выводы): внесённое при открытии тогда не весь вклад.
+   */
+  liquidityChanged: boolean;
+  /** Транзакции для ссылки в эксплорер. */
+  openTx: string | null;
+  closeTx: string | null;
 }
 
 /** GET /api/positions/closed — архив закрытых позиций за период. */

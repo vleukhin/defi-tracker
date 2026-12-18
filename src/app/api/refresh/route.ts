@@ -45,6 +45,7 @@ import {
   persistBalances,
   readWalletBalances,
 } from "@/lib/chains/reader";
+import { attachLpHistories } from "@/lib/chains/uniswap-history";
 import { CATEGORY_COINGECKO_IDS, getCoinPrices } from "@/lib/prices/coins";
 import { symbolCategory } from "@/lib/symbol-category";
 
@@ -234,6 +235,15 @@ export async function POST(request: NextRequest) {
         }
       } catch (err) {
         console.warn(`[refresh] балансы кошелька ${wallet.id} не прочитаны:`, err);
+      }
+
+      // История закрытых LP (когда открыта, когда закрыта, что забрали).
+      // После всех контуров чтения: это дозаполнение архива, а не текущее
+      // состояние, и ждать его залогу, долгу и балансам незачем
+      try {
+        await attachLpHistories(admin, wallet.id, wallet.address);
+      } catch (err) {
+        console.warn(`[refresh] история LP кошелька ${wallet.id} не найдена:`, err);
       }
 
       await supabase
