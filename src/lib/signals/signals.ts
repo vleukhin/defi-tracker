@@ -483,7 +483,9 @@ function gmSignals(
   actedLevels: ReadonlySet<number> | undefined,
 ): SignalDraft[] {
   const levels = gmLevels(position, actedLevels);
-  const name = gmName(position, levels.marketSymbol);
+  // Имя пула — заголовок карточки: «GM ETH/USD [ETH-ETH]». По одному
+    // базовому активу («GM ETH») два ETH-пула в ленте были бы неотличимы
+    const name = position.title;
   const out: SignalDraft[] = [];
 
   // Цена и действие — два разных факта. Самая глубокая цена без операции
@@ -528,11 +530,6 @@ function gmSignals(
   }
 
   return out;
-}
-
-/** «GM WBTC» — имя пула по базовому активу; без него остаётся заголовок. */
-function gmName(position: PositionDto, marketSymbol: string | null): string {
-  return marketSymbol === null ? position.title : `GM ${marketSymbol}`;
 }
 
 function clmmSignals(position: PositionDto, nowMs: number): SignalDraft[] {
@@ -926,7 +923,7 @@ function positionHygiene(input: SignalsInput): SignalDraft[] {
 
     if (position.protocol !== "gmx_v2") continue;
     const levels = gmLevels(position);
-    const name = gmName(position, levels.marketSymbol);
+    const name = position.title;
 
     if (levels.currentPriceUsd === null) {
       out.push({

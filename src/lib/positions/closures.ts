@@ -213,7 +213,10 @@ export function buildClosureRows(
       chain: row.chain,
       external_id: row.external_id,
       title: dto?.title ?? fallback.title,
-      subtitle: dto?.subtitle ?? fallback.subtitle,
+      // Запасная подпись — только для нераспознанной строки. Пустой
+      // подзаголовок распознанной позиции — её собственный: у GM имя
+      // рынка целиком уже в заголовке, и адрес на его месте был бы шумом
+      subtitle: dto ? dto.subtitle : fallback.subtitle,
       last_value_usd: dto ? dto.valueUsd : numOrNull(row.value_usd),
       last_quantity: numOrNull(row.quantity),
       payload: row.payload ?? null,

@@ -301,6 +301,27 @@ describe("оценка позиций", () => {
     expect(r.summary.positionsUsd).toBe(1550);
   });
 
+  it("GM называется рынком целиком: два ETH-пула не сливаются в «GM ETH/USD»", () => {
+    const pair = gmRow("pair", 23_400);
+    const single = gmRow("single", 21_000);
+    const r = buildPositions({
+      rows: [
+        pair,
+        {
+          ...single,
+          payload: { ...(single.payload as object), marketName: "ETH/USD [ETH-ETH]" },
+        },
+      ],
+      pricesUsd: PRICES,
+    });
+    expect(r.positions.map((p) => p.title)).toEqual([
+      "GM ETH/USD [ETH-USDC]",
+      "GM ETH/USD [ETH-ETH]",
+    ]);
+    // Подзаголовок повторял бы заголовок
+    expect(r.positions[0].subtitle).toBeNull();
+  });
+
   it("GM, зачисленный внутри GMX, виден отдельной частью количества", () => {
     const row = gmRow("g", 1550);
     const r = buildPositions({

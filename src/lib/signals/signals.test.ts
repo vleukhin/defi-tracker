@@ -593,6 +593,27 @@ describe("уровни GM", () => {
     ]);
   });
 
+  it("два ETH-пула в ленте различимы: имя — рынок целиком, а не базовый актив", () => {
+    const inp = input({
+      positions: [
+        {
+          ...gm({ id: "pair", symbol: "ETH", entryPriceUsd: 3_000, priceUsd: 2_700 }),
+          title: "GM ETH/USD [ETH-USDC]",
+        },
+        {
+          ...gmSingle({ id: "single", symbol: "ETH", entryPriceUsd: 3_000, priceUsd: 2_700 }),
+          title: "GM ETH/USD [ETH-ETH]",
+        },
+      ],
+    });
+    const titles = buildSignals(inp, NOW)
+      .filter((s) => s.kind === "gm-level")
+      .map((s) => s.title);
+    expect(titles).toHaveLength(2);
+    expect(titles.some((t) => t.startsWith("GM ETH/USD [ETH-USDC] "))).toBe(true);
+    expect(titles.some((t) => t.startsWith("GM ETH/USD [ETH-ETH] "))).toBe(true);
+  });
+
   it("у одноактивного пула в действиях уровня нет стейблов", () => {
     const signals = buildSignals(
       input({ positions: [gmSingle({ priceUsd: 70_000 })] }),

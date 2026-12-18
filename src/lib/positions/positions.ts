@@ -494,8 +494,15 @@ function buildGm(
     // Точка отсчёта падения: разметка, а не показание читателя
     entryPriceUsd: mark?.entryPriceUsd ?? null,
     entryPriceSetAt: mark?.entryPriceSetAt ?? null,
-    title: `GM ${payload.marketName.split(" ")[0]}`,
-    subtitle: payload.marketName,
+    // Имя рынка целиком, как его пишет GMX: «ETH/USD» — лишь индекс, который
+    // торгуют трейдеры, а состав пула — в скобках. Без скобок ETH/USD
+    // [ETH-ETH] и ETH/USD [ETH-USDC] неотличимы, а у одноактивного пула
+    // «/USD» ещё и обещает доллары, которых в нём нет. Короче, одним
+    // составом («GM ETH-ETH»), нельзя: при одинаковом составе бывают разные
+    // индексы — BTC/USD [USDG-USDG] и ETH/USD [USDG-USDG]
+    title: `GM ${payload.marketName}`,
+    // Подзаголовок повторял бы заголовок: история закрытых показывает оба
+    subtitle: null,
     quantity: row.quantity,
     valueUsd,
     components,

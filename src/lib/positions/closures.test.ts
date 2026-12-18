@@ -133,7 +133,9 @@ describe("запись закрытия", () => {
     });
 
     expect(row.last_value_usd).toBe(8046);
-    expect(row.title).toBe("GM BTC/USD");
+    expect(row.title).toBe("GM BTC/USD [BTC-USDC]");
+    // Имя рынка уже в заголовке — подзаголовок не повторяет его адресом
+    expect(row.subtitle).toBeNull();
   });
 
   it("пыль экран скрывает, а в архив она ложится как любая позиция", () => {
@@ -147,7 +149,7 @@ describe("запись закрытия", () => {
     });
 
     expect(row.last_value_usd).toBe(0.00000009);
-    expect(row.title).toBe("GM BTC/USD");
+    expect(row.title).toBe("GM BTC/USD [BTC-USDC]");
   });
 
   it("нет цены актива — стоимость null, а не ноль", () => {
